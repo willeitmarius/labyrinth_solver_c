@@ -23,7 +23,7 @@ void printMaze(struct Maze *maze) {                 // Labyrinth Zeichen für Ze
     }
 }
 
-void findStartEnd(struct Maze *maze) {                  // sucht S und E und merkt sich ihre Position
+void validateMaze(struct Maze *maze) {                  // sucht S und E und merkt sich ihre Position
     int startCount = 0;                                        // Zähler für Startpositionen
     int endCount = 0;                                          // Zähler für Endpositionen
 
@@ -38,6 +38,10 @@ void findStartEnd(struct Maze *maze) {                  // sucht S und E und mer
                 maze->endRow = row;                     // Zeile von E merken
                 maze->endCol = col;                     // Spalte von E merken
                 endCount++;                             // E gezählt (muss genau 1 sein)
+            }
+            if (maze->grid[row][col] != 'S' && maze->grid[row][col] != 'E' && maze->grid[row][col] != '#' && maze->grid[row][col] != '.') { // Feld ist kein gültiges Zeichen?
+                printf("Error: Invalid character '%c' in maze at position (%d, %d).\n", maze->grid[row][col], row, col); //Fehler ausgeben
+                exit(1);                                // Programm beenden, wenn ungültiges Zeichen gefunden wurde
             }
         }
     }
@@ -71,7 +75,7 @@ int main(int argc, char *argv[]){
         // Labyrinth Zeile für Zeile ausgeben
     printMaze(&maze);
 
-    findStartEnd(&maze);                                                    // S und E suchen
+    validateMaze(&maze);                                                    // S und E suchen
     printf("Start: %d/%d\n", maze.startRow, maze.startCol);                // Position von S ausgeben
     printf("End: %d/%d\n", maze.endRow, maze.endCol);                      // Position von E ausgeben
 
