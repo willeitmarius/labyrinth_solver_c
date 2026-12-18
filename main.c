@@ -23,7 +23,7 @@ void printMaze(struct Maze *maze) {                 // Labyrinth Zeichen für Ze
     }
 }
 
-void validateMaze(struct Maze *maze) {                  // sucht S und E und merkt sich ihre Position
+void validateMaze(struct Maze *maze) {                  // sucht S und E und merkt sich ihre Position prüft zudem auf ungültige Zeichen
     int startCount = 0;                                        // Zähler für Startpositionen
     int endCount = 0;                                          // Zähler für Endpositionen
 
