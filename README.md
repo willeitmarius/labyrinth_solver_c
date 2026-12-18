@@ -12,7 +12,7 @@ optional auch Dijkstra und A*. Verglichen werden Weglänge, untersuchte Felder u
 | `#` | Wand |
 | `.` | freies Feld |
 | `S` | Start |
-| `Z` | Ziel |
+| `E` | Ziel/End |
 
 In der Ausgabe: `o` = untersuchtes Feld, `*` = gefundener Weg.
 
