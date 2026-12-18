@@ -9,6 +9,16 @@ struct Maze {                                       //Struktur für das Labyrint
     int width;                                      //tatsächliche Breite des Labyrinths
 };
 
+void printMaze(struct Maze *maze) {                 // Labyrinth Zeichen für Zeichen ausgeben (Pointer: keine Kopie)
+    for (int row = 0; row < maze->height; row++) {  // äußere Schleife: jede Zeile
+        for (int col = 0; col < maze->width; col++) {   // innere Schleife: jede Spalte dieser Zeile
+            printf("%c", maze->grid[row][col]);     // ein einzelnes Zeichen drucken
+        }
+        printf("\n");                               // Zeile fertig -> Zeilenumbruch
+    }
+}
+
+
 
 int main(int argc, char *argv[]){
 
@@ -29,21 +39,8 @@ int main(int argc, char *argv[]){
     strcpy(maze.grid[9], "##########");
 
 
-
-
         // Labyrinth Zeile für Zeile ausgeben
-    for (int i = 0; i < maze.height; i++) {
-        printf("%s\n", maze.grid[i]);   // Zeile i drucken + Zeilenumbruch
-    }
-
-
-
-
-
-
-
-
-
+    printMaze(&maze);
 
 
     return 0;
