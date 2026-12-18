@@ -59,8 +59,8 @@ int main(int argc, char *argv[]){
     maze.height = 10; // Beispielhöhe
     maze.width = 10;  // Beispielbreite
 
-        // Labyrinth Zeile für Zeile befüllen (S = Eingang (Start), E = Ausgang (End))
-    strcpy(maze.grid[0], "##########");
+        
+    strcpy(maze.grid[0], "##########");                                     // Labyrinth Zeile für Zeile befüllen (S = Eingang (Start), E = Ausgang (End))
     strcpy(maze.grid[1], "S...#....#");
     strcpy(maze.grid[2], "#.#.#.##.#");
     strcpy(maze.grid[3], "#.#...#..#");
@@ -72,8 +72,8 @@ int main(int argc, char *argv[]){
     strcpy(maze.grid[9], "##########");
 
 
-        // Labyrinth Zeile für Zeile ausgeben
-    printMaze(&maze);
+        
+    printMaze(&maze);                                                       // Labyrinth Zeile für Zeile ausgeben
 
     validateMaze(&maze);                                                    // S und E suchen
     printf("Start: %d/%d\n", maze.startRow, maze.startCol);                // Position von S ausgeben
