@@ -25,6 +25,13 @@ struct Maze {                                       //Struktur für das Labyrint
     int endCol;                                     // Endspalte
 };
 
+struct Result {                     // Ergebnis einer Suche
+    int found;                      // 1 = Weg gefunden, 0 = unlösbar
+    int pathLength;                 // Anzahl Schritte von S bis E
+    int visitedCount;               // Anzahl untersuchter Felder
+    struct Maze markedMaze;         // Kopie des Labyrinths mit X (Weg) und o (untersucht)
+};
+
 void printMaze(struct Maze *maze) {                 // Labyrinth Zeichen für Zeichen ausgeben (Pointer: keine Kopie)
     for (int row = 0; row < maze->height; row++) {  // äußere Schleife: jede Zeile
         for (int col = 0; col < maze->width; col++) {   // innere Schleife: jede Spalte dieser Zeile
@@ -32,6 +39,16 @@ void printMaze(struct Maze *maze) {                 // Labyrinth Zeichen für Ze
         }
         printf("\n");                               // Zeile fertig -> Zeilenumbruch
     }
+}
+
+void printResult(struct Result *result) {       // Ergebnis einer Suche ausgeben
+    printMaze(&result->markedMaze);             // markiertes Labyrinth zeigen
+    if (result->found) {
+        printf("Path length: %d\n", result->pathLength);
+    } else {
+        printf("Maze is unsolvable\n");
+    }
+    printf("Visited cells: %d\n", result->visitedCount);
 }
 
 int validateMaze(struct Maze *maze) {                  // sucht S und E und merkt sich ihre Position prüft zudem auf ungültige Zeichen
@@ -83,12 +100,17 @@ struct Position pop(struct Stack *stack) {  // oberstes Feld holen (vorher isEmp
 }
 
 
-int solveDfs(struct Maze *maze) {           // Tiefensuche: 1 = Weg gefunden, 0 = unlösbar
+void solveDfs(struct Maze *maze, struct Result *result) {     // Tiefensuche, Ergebnis landet in result
     int visited[MAX_GRID_SIZE][MAX_GRID_SIZE] = {0};         // 0 = neu, 1 = besucht
     struct Position previous[MAX_GRID_SIZE][MAX_GRID_SIZE];  // von welchem Feld kam ich hierher?
 
     int rowStep[4] = {-1, 0, 1, 0};         // Schritte: oben, rechts, unten, links
     int colStep[4] = {0, 1, 0, -1};
+
+    result->found = 0;                      // Formular vorbereiten: noch nichts gefunden
+    result->pathLength = 0;
+    result->visitedCount = 0;
+    result->markedMaze = *maze;             // Kopie des Labyrinths zum Markieren
 
     struct Stack stack;                     // Merkliste anlegen
     initStack(&stack);                      // leer starten
@@ -99,15 +121,23 @@ int solveDfs(struct Maze *maze) {           // Tiefensuche: 1 = Weg gefunden, 0 
 
     while (!isEmpty(&stack)) {              // solange noch Felder zu prüfen sind
         struct Position current = pop(&stack);      // oberstes Feld holen
+        result->visitedCount++;                     // ein Feld mehr untersucht
 
         if (current.row == maze->endRow && current.col == maze->endCol) {   // ist es E?
-            struct Position step = current;         // TEST: Weg rückwärts ausgeben, bei E anfangen
+            result->found = 1;                      // Weg gefunden
+            struct Position step = current;         // bei E anfangen und rückwärts gehen
             while (step.row != start.row || step.col != start.col) {        // bis wir bei S sind
-                printf("%d/%d <- ", step.row, step.col);
+                if (maze->grid[step.row][step.col] == '.') {                // E nicht übermalen
+                    result->markedMaze.grid[step.row][step.col] = 'X';      // Feld gehört zum Weg
+                }
+                result->pathLength++;                   // ein Schritt mehr
                 step = previous[step.row][step.col];    // ein Feld zurück
             }
-            printf("%d/%d\n", start.row, start.col);
-            return 1;                       // Weg gefunden, Suche fertig
+            return;                         // Suche fertig
+        }
+
+        if (maze->grid[current.row][current.col] == '.') {                  // S nicht übermalen
+            result->markedMaze.grid[current.row][current.col] = 'O';        // Feld wurde untersucht
         }
 
         for (int i = 0; i < 4; i++) {       // alle 4 Nachbarn ansehen
@@ -125,8 +155,6 @@ int solveDfs(struct Maze *maze) {           // Tiefensuche: 1 = Weg gefunden, 0 
             push(&stack, next);                         // auf die Merkliste legen
         }
     }
-
-    return 0;                               // kein Weg gefunden
 }
 
 
@@ -159,12 +187,10 @@ int main(int argc, char *argv[]){
     printf("End: %d/%d\n", maze.endRow, maze.endCol); 
     
     
-    if (solveDfs(&maze)) {                  // Tiefensuche starten
-        printf("DFS: path found\n");
-    } 
-    else {
-        printf("DFS: maze is unsolvable\n");
-    }
+    struct Result dfsResult;                // leeres Formular für die Tiefensuche
+    solveDfs(&maze, &dfsResult);            // Suche füllt es aus
+    printf("\nDFS:\n");
+    printResult(&dfsResult);                // Ergebnis anzeigen
     
     return 0;
 }  
