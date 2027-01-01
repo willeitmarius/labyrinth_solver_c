@@ -14,7 +14,7 @@ optional auch Dijkstra und A*. Verglichen werden Weglänge, untersuchte Felder u
 | `S` | Start |
 | `E` | Ziel/End |
 
-In der Ausgabe: `o` = untersuchtes Feld, `*` = gefundener Weg.
+In der Ausgabe: `O` = untersuchtes Feld, `X` = gefundener Weg.
 
 ## Kompilieren und starten
     gcc main.c -o main
