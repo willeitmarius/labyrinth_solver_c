@@ -34,10 +34,10 @@ void printMaze(struct Maze *maze) {                 // Labyrinth Zeichen für Ze
     }
 }
 
-void validateMaze(struct Maze *maze) {                  // sucht S und E und merkt sich ihre Position prüft zudem auf ungültige Zeichen
+int validateMaze(struct Maze *maze) {                  // sucht S und E und merkt sich ihre Position prüft zudem auf ungültige Zeichen
     int startCount = 0;                                        // Zähler für Startpositionen
     int endCount = 0;                                          // Zähler für Endpositionen
-
+    
     for (int row = 0; row < maze->height; row++) {      // jede Zeile
         for (int col = 0; col < maze->width; col++) {   // jede Spalte
             if (maze->grid[row][col] == 'S') {         // Feld ist der Start?
@@ -52,14 +52,15 @@ void validateMaze(struct Maze *maze) {                  // sucht S und E und mer
             }
             if (maze->grid[row][col] != 'S' && maze->grid[row][col] != 'E' && maze->grid[row][col] != '#' && maze->grid[row][col] != '.') { // Feld ist kein gültiges Zeichen?
                 printf("Error: Invalid character '%c' in maze at position (%d, %d).\n", maze->grid[row][col], row, col); //Fehler ausgeben
-                exit(1);                                // Programm beenden, wenn ungültiges Zeichen gefunden wurde
+                return 0;                                // Programm beenden, wenn ungültiges Zeichen gefunden wurde
             }
         }
     }
     if (startCount != 1 || endCount != 1) {             // Prüfen, ob genau ein Start und ein Ende gefunden wurde
         printf("Error: Maze must contain exactly one start (S) and one end (E).\n");        //Error ausgeben
-        exit(1);                                        // Programm beenden, wenn nicht
+        return 0;                                        // Programm beenden, wenn nicht
     }
+    return 1; // Maze ist gültig
 }
 
 
@@ -83,12 +84,12 @@ struct Position pop(struct Stack *stack) {  // oberstes Feld holen (vorher isEmp
 
 
 int main(int argc, char *argv[]){
-
+    
     struct Maze maze; // Erstellen einer Instanz der Struktur Maze
     maze.height = 10; // Beispielhöhe
     maze.width = 10;  // Beispielbreite
-
-        
+    
+    
     strcpy(maze.grid[0], "##########");                                     // Labyrinth Zeile für Zeile befüllen (S = Eingang (Start), E = Ausgang (End))
     strcpy(maze.grid[1], "S...#....#");
     strcpy(maze.grid[2], "#.#.#.##.#");
@@ -99,21 +100,23 @@ int main(int argc, char *argv[]){
     strcpy(maze.grid[7], "#...#....#");
     strcpy(maze.grid[8], "#.###.##.E");
     strcpy(maze.grid[9], "##########");
-
-
-        
+    
+    
+    
     printMaze(&maze);                                                       // Labyrinth Zeile für Zeile ausgeben
-
-    validateMaze(&maze);                                                    // S und E suchen
+    
+    if (!validateMaze(&maze)) {     // ! heißt "nicht": wenn nicht gültig
+        return 1;                   // Programm mit Fehler beenden
+    }                                                    // S und E suchen
     printf("Start: %d/%d\n", maze.startRow, maze.startCol);                // Position von S ausgeben
     printf("End: %d/%d\n", maze.endRow, maze.endCol); 
     
-
-
     
-
-
+    
+    
+    
+    
     return 0;
-
+    
     
 }
