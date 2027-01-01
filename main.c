@@ -83,6 +83,45 @@ struct Position pop(struct Stack *stack) {  // oberstes Feld holen (vorher isEmp
 }
 
 
+int solveDfs(struct Maze *maze) {           // Tiefensuche: 1 = Weg gefunden, 0 = unlösbar
+    int visited[MAX_GRID_SIZE][MAX_GRID_SIZE] = {0};    // 0 = neu, 1 = besucht
+    
+    int rowStep[4] = {-1, 0, 1, 0};         // Schritte: oben, rechts, unten, links
+    int colStep[4] = {0, 1, 0, -1};
+    
+    struct Stack stack;                     // Merkliste anlegen
+    initStack(&stack);                      // leer starten
+    
+    struct Position start = {maze->startRow, maze->startCol};   // Position von S
+    visited[start.row][start.col] = 1;      // Start gilt als besucht
+    push(&stack, start);                    // Start ist das erste Feld auf der Merkliste
+    
+    while (!isEmpty(&stack)) {              // solange noch Felder zu prüfen sind
+        struct Position current = pop(&stack);      // oberstes Feld holen
+        
+        if (current.row == maze->endRow && current.col == maze->endCol) {   // ist es E?
+            return 1;                       // Weg gefunden, Suche fertig
+        }
+        
+        for (int i = 0; i < 4; i++) {       // alle 4 Nachbarn ansehen
+            struct Position next = {current.row + rowStep[i], current.col + colStep[i]};
+            
+            if (next.row < 0 || next.row >= maze->height || next.col < 0 || next.col >= maze->width) {
+                continue;                   // außerhalb des Labyrinths: überspringen
+            }
+            if (maze->grid[next.row][next.col] == '#' || visited[next.row][next.col]) {
+                continue;                   // Wand oder schon besucht: überspringen
+            }
+            
+            visited[next.row][next.col] = 1;    // als besucht merken
+            push(&stack, next);             // auf die Merkliste legen
+        }
+    }
+    
+    return 0;                               // kein Weg gefunden
+}
+
+
 int main(int argc, char *argv[]){
     
     struct Maze maze; // Erstellen einer Instanz der Struktur Maze
@@ -111,12 +150,14 @@ int main(int argc, char *argv[]){
     printf("Start: %d/%d\n", maze.startRow, maze.startCol);                // Position von S ausgeben
     printf("End: %d/%d\n", maze.endRow, maze.endCol); 
     
+    printf("End: %d/%d\n", maze.endRow, maze.endCol);   // hast du schon
     
-    
-    
-    
+    if (solveDfs(&maze)) {                  // Tiefensuche starten
+        printf("DFS: path found\n");
+    } 
+    else {
+        printf("DFS: maze is unsolvable\n");
+    }
     
     return 0;
-    
-    
-}
+}  
