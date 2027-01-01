@@ -3,6 +3,17 @@
 #include <stdlib.h>                                 //für exit()
 
 #define MAX_GRID_SIZE 100                           // Maximale Größe des Labyrinths/Gitters
+#define MAX_STACK_SIZE (MAX_GRID_SIZE * MAX_GRID_SIZE)   // Platz für jedes Feld des Labyrinths
+
+struct Position {                                      // Struktur für Positionen im Labyrinth
+    int row;                                       // Zeilenindex
+    int col;                                       // Spaltenindex
+};
+
+struct Stack {                                         // Struktur für den Stack
+    struct Position positions[MAX_STACK_SIZE];   // Array von Positionen
+    int count;     // Anzahl der Positionen, die gerade im Stack liegen
+};
 
 struct Maze {                                       //Struktur für das Labyrinth
     char grid[MAX_GRID_SIZE][MAX_GRID_SIZE];       //2D-Array (Gitter) (Maximalgröße 100x100)
@@ -52,6 +63,24 @@ void validateMaze(struct Maze *maze) {                  // sucht S und E und mer
 }
 
 
+void initStack(struct Stack *stack) {       // Stack leer starten
+    stack->count = 0;                       // sonst steht hier ein Zufallswert
+}
+
+int isEmpty(struct Stack *stack) {          // 1 = leer, 0 = nicht leer
+    return stack->count == 0;
+}
+
+void push(struct Stack *stack, struct Position position) {  // Feld merken
+    stack->positions[stack->count] = position;  // auf den ersten freien Platz legen
+    stack->count++;                             // jetzt liegt eins mehr drauf
+}
+
+struct Position pop(struct Stack *stack) {  // oberstes Feld holen (vorher isEmpty prüfen!)
+    stack->count--;                         // eins weniger
+    return stack->positions[stack->count];  // das war das oberste Feld
+}
+
 
 int main(int argc, char *argv[]){
 
@@ -77,7 +106,11 @@ int main(int argc, char *argv[]){
 
     validateMaze(&maze);                                                    // S und E suchen
     printf("Start: %d/%d\n", maze.startRow, maze.startCol);                // Position von S ausgeben
-    printf("End: %d/%d\n", maze.endRow, maze.endCol);                      // Position von E ausgeben
+    printf("End: %d/%d\n", maze.endRow, maze.endCol); 
+    
+
+
+    
 
 
     return 0;
